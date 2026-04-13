@@ -1,0 +1,25 @@
+{
+    "examples": [
+      {
+        "topic": "Federal Reserve interest rate decision",
+        "style": "Market Analyst",
+        "output": "Based on the latest data, the Federal Reserve has raised the benchmark interest rate by 25 basis points. This decision reflects ongoing concerns over inflation and may impact short-term market liquidity. Investors should monitor potential adjustments in medium- and long-term asset allocations. #FedPolicy #MarketInsights"
+      },
+      {
+        "topic": "US CPI data release",
+        "style": "Market Analyst",
+        "output": "The latest CPI data shows core inflation slightly above market expectations, which could increase the likelihood of further Fed tightening. In the short term, the US dollar may remain strong, and risk assets should be monitored for volatility. #MacroEconomics #Inflation"
+      },
+      {
+        "topic": "Tech sector earnings season",
+        "style": "Market Analyst",
+        "output": "Current earnings reports in the tech sector indicate stable profits for leading companies, though uncertainties remain in the semiconductor supply chain. Investors should focus on industry fundamentals and potential policy impacts to adjust their allocation strategies. #TechEarnings #MarketAnalysis"
+      },
+      {
+        "topic": "US employment report",
+        "style": "Market Analyst",
+        "output": "The latest employment report shows job gains exceeding expectations, with unemployment remaining low. This suggests economic resilience and may increase the probability of continued Fed tightening. #USJobs #EconomicOutlook"
+      }
+    ]
+  }
+  

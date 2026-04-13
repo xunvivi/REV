@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社交媒体用户分析与风险预测系统 (Ollama版)</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.6/dist/vis-network.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/vis-network@9.1.6/dist/vis-network.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>社交媒体用户分析与风险预测系统</h1>
+            <p class="subtitle">基于Ollama本地大模型的深度分析与预测</p>
+        </header>
+
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('data-import')">数据导入</button>
+                <button class="tab" onclick="switchTab('user-analysis')">用户分析</button>
+                <button class="tab" onclick="switchTab('risk-report')">风险报告</button>
+            </div>
+
+            <!-- 数据导入标签页 -->
+            <div id="data-import" class="tab-content active">
+                <div class="grid">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i>📊</i> 数据导入
+                        </h2>
+
+                        <div class="api-status status-disconnected" id="apiStatus">
+                            <div class="status-dot"></div>
+                            <span>Ollama服务未连接</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="ollamaUrl">Ollama服务地址</label>
+                            <input type="text" id="ollamaUrl" value="http://localhost:11434"
+                                placeholder="http://localhost:11434">
+                            <button onclick="updateOllamaUrl()" style="margin-top: 5px; width: 100%;">更新地址</button>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="ollamaModel">Ollama模型</label>
+                            <select id="ollamaModel">
+                                <option value="gemma3:27b">Gemma3 27B</option>
+                                <option value="gemma3:4b">Gemma3 4B</option>
+                                <option value="phi3:mini">Phi3 Mini</option>
+                                <option value="qwen3:30b">Qwen3 30B</option>
+                                <option value="qwen3:4b" selected>Qwen3 4B</option>
+                                <option value="qwen3:8b">Qwen3 8B</option>
+                                <option value="glm-4.6">GLM-4.6</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="dataFile">上传数据文件 (CSV/JSON/Excel)</label>
+                            <input type="file" id="dataFile" accept=".csv,.json,.xlsx,.xls">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="sampleData">或使用示例数据</label>
+                            <button class="btn-success" onclick="loadSampleData()" style="width: 100%;">
+                                加载示例数据
+                            </button>
+                        </div>
+
+                        <button id="connectBtn" onclick="checkOllamaStatus()">
+                            <span class="spinner" id="connectSpinner" style="display: none;"></span>
+                            <span id="connectText">连接Ollama服务</span>
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i>👥</i> 用户数据预览
+                        </h2>
+                        <div id="dataPreview">
+                            <p>请先上传数据文件或加载示例数据</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用户分析标签页 -->
+            <div id="user-analysis" class="tab-content">
+                <div class="grid">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i>🔍</i> 用户选择
+                        </h2>
+                        <div class="input-group">
+                            <label for="userSelect">选择用户进行分析</label>
+                            <select id="userSelect" onchange="selectUser(this.value)">
+                                <option value="">-- 请选择用户 --</option>
+                            </select>
+                        </div>
+
+                        <div id="selectedUserInfo" style="display: none;">
+                            <h3>用户基本信息</h3>
+                            <div class="user-info-grid" id="userInfoGrid">
+                                <!-- 用户信息将动态填充 -->
+                            </div>
+                        </div>
+
+                        <button id="analyzeBtn" onclick="analyzeUser()" disabled>
+                            <span class="spinner" id="analyzeSpinner" style="display: none;"></span>
+                            <span id="analyzeText">深度分析用户</span>
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i>📈</i> 分析结果
+                        </h2>
+                        <div class="results" id="analysisResults">
+                            <div class="result-section">
+                                <h3>预测事件生成</h3>
+                                <div id="predictedEvent" class="predicted-tweet">
+                                    等待分析...
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h3>预测推文生成</h3>
+                                <div id="predictedTweet" class="predicted-tweet">
+                                    等待分析...
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h3>影响力评估</h3>
+                                <div id="influenceScore">
+                                    等待分析...
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="influenceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 风险报告标签页 -->
+            <div id="risk-report" class="tab-content">
+                <div class="grid">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i>⚠️</i> 风险分析报告
+                        </h2>
+                        <div class="results" id="riskResults">
+                            <div class="result-section">
+                                <h3>风险等级评估</h3>
+                                <div id="riskLevel">
+                                    等待分析...
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h3>知识图谱分析</h3>
+                                <div class="knowledge-graph-container" id="knowledgeGraph">
+                                    <!-- 知识图谱将在这里渲染 -->
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h3>外交发言人应对措施</h3>
+                                <div id="diplomaticResponse" class="predicted-tweet">
+                                    等待分析...
+                                </div>
+                            </div>
+
+                            <div class="result-section">
+                                <h3>国内主流媒体应对措施</h3>
+                                <div id="mediaResponse" class="predicted-tweet">
+                                    等待分析...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i>📋</i> 详细报告
+                        </h2>
+                        <div id="detailedReport">
+                            <p>请先完成用户分析以生成详细报告</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+
+</html>
